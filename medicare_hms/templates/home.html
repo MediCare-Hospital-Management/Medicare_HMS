@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}MediCare HMS - Home{% endblock %}
+{% block content %}
+<section class="hero">
+    <div>
+        <span class="hero-eyebrow">Hospital Appointment &amp; Session Portal</span>
+        <h1>Simple, coordinated care for patients and doctors.</h1>
+        <p class="hero-copy">
+            Choose your portal below to book appointments, manage consultation schedules, or administer hospital operations.
+        </p>
+        {% if user.is_authenticated %}
+            <div class="hero-actions">
+                <a href="{% url 'redirect_after_login' %}" class="btn">Continue to Your Dashboard</a>
+            </div>
+        {% endif %}
+    </div>
+    <div class="hero-media">
+        <img src="{% static 'images/hero-medical.png' %}" alt="Doctor with digital appointment schedule illustration">
+    </div>
+</section>
+
+<section class="portal-grid" aria-label="Role portals">
+    <article class="card role-card">
+        <div>
+            <div class="role-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+            </div>
+            <h2>Patient Portal</h2>
+            <p class="muted">Find doctors by specialty, check open session slots, and manage your appointments.</p>
+        </div>
+        <div class="role-actions">
+            <a href="{% url 'login' %}?role=patient" class="btn">Sign in as Patient</a>
+            <a href="{% url 'register' %}" class="btn btn-secondary">Register</a>
+        </div>
+    </article>
+
+    <article class="card role-card">
+        <div>
+            <div class="role-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>
+                </svg>
+            </div>
+            <h2>Doctor Portal</h2>
+            <p class="muted">Create consultation sessions, set patient capacity, and keep your daily schedule organized.</p>
+        </div>
+        <div class="role-actions">
+            <a href="{% url 'login' %}?role=doctor" class="btn">Sign in as Doctor</a>
+        </div>
+    </article>
+
+    <article class="card role-card">
+        <div>
+            <div class="role-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+            </div>
+            <h2>Administrator Portal</h2>
+            <p class="muted">Manage doctor accounts, oversee patient records, and maintain hospital schedules.</p>
+        </div>
+        <div class="role-actions">
+            {% if user.is_authenticated and user.is_staff %}
+                <a href="{% url 'admin_dashboard' %}" class="btn">Open Admin Portal</a>
+            {% else %}
+                <a href="{% url 'login' %}?role=admin" class="btn">Admin Sign in</a>
+            {% endif %}
+        </div>
+    </article>
+</section>
+{% endblock %}

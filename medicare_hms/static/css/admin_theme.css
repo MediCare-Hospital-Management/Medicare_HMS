@@ -1,0 +1,115 @@
+/* Align Django's built-in /admin/ with the MediCare HMS medical design system */
+:root {
+    --primary: #0369a1;
+    --secondary: #075985;
+    --accent: #e0f2fe;
+    --primary-fg: #ffffff;
+    --body-fg: #0f172a;
+    --body-bg: #f6f9fc;
+    --body-quiet-color: #475569;
+    --body-loud-color: #0f172a;
+    --header-color: #0f172a;
+    --header-bg: #ffffff;
+    --header-link-color: #0369a1;
+    --breadcrumbs-fg: #475569;
+    --breadcrumbs-link-fg: #0369a1;
+    --breadcrumbs-bg: #f0f6fa;
+    --link-fg: #0369a1;
+    --link-hover-color: #075985;
+    --link-selected-fg: #075985;
+    --hairline-color: #dce6f0;
+    --border-color: #cbd5e1;
+    --error-fg: #991b1b;
+    --message-success-bg: #ecfdf5;
+    --message-warning-bg: #fffbeb;
+    --message-error-bg: #fef2f2;
+    --darkened-bg: #f0f6fa;
+    --selected-bg: #e0f2fe;
+    --selected-row: #e0f2fe;
+    --button-fg: #ffffff;
+    --button-bg: #0369a1;
+    --button-hover-bg: #075985;
+    --default-button-bg: #0369a1;
+    --default-button-hover-bg: #075985;
+    --delete-button-bg: #dc2626;
+    --delete-button-hover-bg: #b91c1c;
+    --font-family-primary: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+}
+
+body {
+    font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+    background: #f6f9fc;
+}
+
+h1, h2, h3, #site-name {
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+}
+
+#header {
+    border-bottom: 1px solid #dce6f0;
+    padding: 12px 24px;
+}
+
+#site-name a:link, #site-name a:visited {
+    color: #0f172a;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: #0369a1;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-brand-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    object-fit: cover;
+    display: block;
+    flex-shrink: 0;
+}
+
+#user-tools {
+    color: #475569;
+}
+
+#user-tools a {
+    color: #0369a1;
+    font-weight: 600;
+}
+
+.module {
+    border: 1px solid #dce6f0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.module h2, .module caption, .inline-group h2 {
+    background: #f0f6fa;
+    color: #0f172a;
+    border-bottom: 1px solid #dce6f0;
+    font-weight: 700;
+}
+
+.module caption a.section:link, .module caption a.section:visited {
+    color: #0369a1;
+}
+
+div.breadcrumbs {
+    border-bottom: 1px solid #dce6f0;
+}
+
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+    border-radius: 6px;
+    font-weight: 600;
+}

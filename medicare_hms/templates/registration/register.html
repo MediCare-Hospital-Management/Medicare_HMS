@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Patient Registration - MediCare HMS{% endblock %}
+{% block content %}
+<section class="card auth-card">
+    <h1>Create Patient Account</h1>
+    <p class="muted">Register once to search doctors and book appointments online.</p>
+
+    <form method="post" class="form-stack">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Create patient account</button>
+    </form>
+
+    <div class="auth-links">
+        <span>Already registered? <a href="{% url 'login' %}?role=patient">Sign in as Patient</a></span>
+        <a href="{% url 'home' %}">Back to home</a>
+    </div>
+</section>
+{% endblock %}

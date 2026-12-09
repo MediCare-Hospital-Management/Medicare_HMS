@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My Profile - MediCare HMS{% endblock %}
+{% block content %}
+<div class="section-stack" style="max-width: 560px; margin: 0 auto;">
+    <section class="card">
+        <h1>Patient Profile</h1>
+        <p class="muted">Keep your contact and personal details up to date.</p>
+
+        <div class="summary-list">
+            <div class="summary-row">
+                <span class="summary-label">Username</span>
+                <span>{{ request.user.username }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">NIC / National ID</span>
+                <span>{{ patient.nic }}</span>
+            </div>
+        </div>
+
+        <form method="post" class="form-stack">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {{ form.as_p }}
+            <button type="submit" class="btn">Save changes</button>
+        </form>
+    </section>
+
+    <section class="card danger-zone">
+        <h2>Delete Account</h2>
+        {% if has_pending %}
+            <p class="muted">You currently have upcoming scheduled appointments. Please cancel all scheduled appointments before deleting your account.</p>
+            <div style="margin-top: 12px;">
+                <a href="{% url 'patient_dashboard' %}" class="btn btn-secondary">Manage appointments</a>
+            </div>
+        {% else %}
+            <p class="muted">Permanently delete your patient account and personal data. This action cannot be undone.</p>
+            <form method="post" action="{% url 'patient_delete_account' %}" style="margin-top: 12px;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Delete my account</button>
+            </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

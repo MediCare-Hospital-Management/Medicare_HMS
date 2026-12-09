@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Administrator Dashboard</h1>
+        <p class="page-subtitle">Hospital overview, operational metrics, and quick administration links.</p>
+    </div>
+    <div class="role-actions">
+        <a href="{% url 'admin_add_doctor' %}" class="btn">+ Add doctor</a>
+        <a href="{% url 'admin_add_session' %}" class="btn btn-secondary">+ Schedule session</a>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Active Doctors</div>
+        <div class="kpi-value">{{ stats.active_doctors }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Registered Patients</div>
+        <div class="kpi-value">{{ stats.total_patients }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Scheduled Bookings</div>
+        <div class="kpi-value">{{ stats.scheduled_bookings }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Today's Sessions</div>
+        <div class="kpi-value">{{ stats.today_sessions }}</div>
+    </div>
+</section>
+
+<div class="split-grid">
+    <section class="card table-card">
+        <div style="padding: 20px 24px 12px; display: flex; justify-content: space-between; align-items: center;">
+            <h2>Recent Appointments</h2>
+            <a href="{% url 'admin_appointments' %}" class="btn-small btn-secondary">View all</a>
+        </div>
+        {% if recent_bookings %}
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                            <tr>
+                                <td>{{ booking.patient.user.get_full_name|default:booking.patient.user.username }}</td>
+                                <td>Dr. {{ booking.session.doctor.user.get_full_name|default:booking.session.doctor.user.username }}</td>
+                                <td><span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p class="muted">No bookings recorded yet.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card table-card">
+        <div style="padding: 20px 24px 12px; display: flex; justify-content: space-between; align-items: center;">
+            <h2>Audit Activity</h2>
+            <a href="{% url 'admin_reports' %}" class="btn-small btn-secondary">Full log</a>
+        </div>
+        {% if recent_logs %}
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Actor</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs %}
+                            <tr>
+                                <td>{{ log.action }}</td>
+                                <td>{{ log.actor.username|default:"System" }}</td>
+                                <td class="muted">{{ log.created_at|date:"Y-m-d H:i" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p class="muted">Administrative actions will be recorded here automatically.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

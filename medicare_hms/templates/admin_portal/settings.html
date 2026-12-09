@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}System Settings & Archival - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>System Settings &amp; Data Archival</h1>
+        <p class="page-subtitle">Configure global defaults, download backups, and manage data retention (FR5 &amp; FR8).</p>
+    </div>
+    <div class="role-actions">
+        <a href="{% url 'admin_backup_download' %}" class="btn btn-secondary">Download JSON backup</a>
+    </div>
+</div>
+
+<div class="split-grid" style="margin-top: 0;">
+    <section class="card">
+        <h2>Global Configuration</h2>
+        <p class="muted">Set default session capacity and minimum retention period (at least 5 years).</p>
+        <form method="post" class="form-stack">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {{ form.as_p }}
+            <button type="submit" class="btn">Save settings</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Data Retention &amp; Archival</h2>
+        <p class="muted">
+            Move completed or cancelled bookings and empty sessions older than
+            <strong>{{ settings_obj.retention_years }} years</strong> into archival storage.
+        </p>
+        <div class="summary-list">
+            <div class="summary-row">
+                <span class="summary-label">Retention Policy</span>
+                <span>{{ settings_obj.retention_years }} years</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Last Archival Run</span>
+                <span>{% if settings_obj.last_archival_at %}{{ settings_obj.last_archival_at|date:"Y-m-d H:i" }}{% else %}Never{% endif %}</span>
+            </div>
+        </div>
+        <form method="post" action="{% url 'admin_archive_records' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn">Run archival now</button>
+        </form>
+    </section>
+</div>
+
+<section class="card table-card" style="margin-top: 24px;">
+    <div style="padding: 20px 24px 12px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <h2>Archived Records</h2>
+        <form method="get" class="search-bar" role="search">
+            <label for="archive-search" class="sr-only">Search archived records</label>
+            <input id="archive-search" type="text" name="q" value="{{ archive_query }}" placeholder="Search archived summaries">
+            <button type="submit" class="btn-small">Search</button>
+        </form>
+    </div>
+    {% if archived_records %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Original ID</th>
+                        <th>Record Date</th>
+                        <th>Summary</th>
+                        <th>Archived At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in archived_records %}
+                        <tr>
+                            <td><span class="badge badge-scheduled">{{ rec.get_record_type_display }}</span></td>
+                            <td>#{{ rec.original_id }}</td>
+                            <td>{{ rec.record_date }}</td>
+                            <td>{{ rec.summary }}</td>
+                            <td class="muted">{{ rec.archived_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="muted">No archived records yet.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{% if selected_role_label %}{{ selected_role_label }} - {% endif %}Sign in{% endblock %}
+{% block content %}
+<section class="card auth-card">
+    <h1>{% if selected_role_label %}{{ selected_role_label }} Login{% else %}Sign in{% endif %}</h1>
+    {% if selected_role == 'doctor' %}
+        <p class="muted">Doctor accounts are provisioned by your hospital administrator.</p>
+    {% elif selected_role == 'admin' %}
+        <p class="muted">Sign in with your administrator credentials.</p>
+    {% else %}
+        <p class="muted">Enter your username and password to access your portal.</p>
+    {% endif %}
+
+    <form method="post" class="form-stack">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Sign in</button>
+    </form>
+
+    <div class="auth-links">
+        {% if selected_role != 'doctor' and selected_role != 'admin' %}
+            <span>New patient? <a href="{% url 'register' %}">Create patient account</a></span>
+        {% endif %}
+        <a href="{% url 'home' %}">Back to portal selection</a>
+    </div>
+</section>
+{% endblock %}

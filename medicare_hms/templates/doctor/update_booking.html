@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Update Consultation - MediCare HMS{% endblock %}
+{% block content %}
+<section class="card form-card">
+    <h1>Update Consultation</h1>
+    <p class="muted">Update the appointment status and record consultation notes.</p>
+
+    <div class="summary-list">
+        <div class="summary-row">
+            <span class="summary-label">Patient</span>
+            <span>{{ booking.patient.user.get_full_name|default:booking.patient.user.username }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">NIC</span>
+            <span>{{ booking.patient.nic }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">Session</span>
+            <span>{{ booking.session.session_date }} ({{ booking.session.start_time }} – {{ booking.session.end_time }})</span>
+        </div>
+    </div>
+
+    <form method="post" class="form-stack">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Save consultation</button>
+    </form>
+
+    <div class="auth-links">
+        <a href="{% url 'doctor_appointments' %}">Back to Appointments</a>
+    </div>
+</section>
+{% endblock %}

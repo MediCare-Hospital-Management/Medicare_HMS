@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Manage Sessions - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Doctor Schedules &amp; Sessions</h1>
+        <p class="page-subtitle">Schedule new consultation sessions or cancel existing ones.</p>
+    </div>
+    <a href="{% url 'admin_add_session' %}" class="btn">+ Schedule session</a>
+</div>
+
+<section class="card table-card">
+    {% if sessions %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th class="col-num">Booked / Capacity</th>
+                        <th>Status</th>
+                        <th class="col-actions">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for session in sessions %}
+                        <tr>
+                            <td>Dr. {{ session.doctor.user.get_full_name|default:session.doctor.user.username }}</td>
+                            <td>{{ session.session_date }}</td>
+                            <td>{{ session.start_time }} – {{ session.end_time }}</td>
+                            <td class="col-num">{{ session.booked_count }} / {{ session.max_capacity }}</td>
+                            <td><span class="badge badge-{{ session.status }}">{{ session.get_status_display }}</span></td>
+                            <td class="col-actions">
+                                {% if session.status != 'cancelled' %}
+                                    <form method="post" action="{% url 'admin_cancel_session' session.id %}" class="inline-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-small btn-danger">Cancel session</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No sessions scheduled</h3>
+            <p class="muted">Add a consultation session for an active doctor.</p>
+            <a href="{% url 'admin_add_session' %}" class="btn">Schedule session</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Doctor Profile - MediCare HMS{% endblock %}
+{% block content %}
+<section class="card form-card" style="max-width: 560px;">
+    <div class="doctor-header" style="margin-bottom: 16px;">
+        {% if doctor.profile_picture %}
+            <img class="doctor-avatar" src="{{ doctor.profile_picture.url }}" alt="Dr. {{ request.user.get_full_name|default:request.user.username }}">
+        {% else %}
+            <img class="doctor-avatar" src="{% static 'images/doctor-placeholder.png' %}" alt="Doctor avatar">
+        {% endif %}
+        <div>
+            <h1>Doctor Profile</h1>
+            <p class="muted">Update your contact details, bio, specialty, and profile photo.</p>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="form-stack">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Save profile</button>
+    </form>
+</section>
+{% endblock %}

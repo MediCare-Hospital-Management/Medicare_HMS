@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}My Patients - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Patients</h1>
+        <p class="page-subtitle">Patients who have scheduled or completed consultations with you.</p>
+    </div>
+    <a href="{% url 'doctor_appointments' %}" class="btn btn-secondary">View Appointments</a>
+</div>
+
+<section class="card table-card">
+    {% if patients %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>NIC</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th class="col-num">Visits</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                        <tr>
+                            <td>{{ patient.user.get_full_name|default:patient.user.username }}</td>
+                            <td>{{ patient.nic }}</td>
+                            <td>{{ patient.phone_number|default:"—" }}</td>
+                            <td>{{ patient.user.email|default:"—" }}</td>
+                            <td class="col-num">{{ patient.visit_count }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No patients yet</h3>
+            <p class="muted">Your patient directory populates automatically as patients book your sessions.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MediCare HMS{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'images/logo.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="{% url 'home' %}" class="brand">
+                <img src="{% static 'images/logo.png' %}" alt="MediCare HMS logo" class="brand-logo">
+                <span>MediCare HMS</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Main navigation">
+                {% with url_name=request.resolver_match.url_name|default:"" %}
+                    {% if user.is_authenticated %}
+                        {% if user.patient_profile %}
+                            <a href="{% url 'patient_dashboard' %}" class="nav-link {% if url_name == 'patient_dashboard' %}active{% endif %}">Appointments</a>
+                            <a href="{% url 'search_doctors' %}" class="nav-link {% if url_name == 'search_doctors' %}active{% endif %}">Doctors</a>
+                            <a href="{% url 'patient_sessions' %}" class="nav-link {% if url_name == 'patient_sessions' %}active{% endif %}">Sessions</a>
+                            <a href="{% url 'patient_reports' %}" class="nav-link {% if url_name == 'patient_reports' %}active{% endif %}">Reports</a>
+                            <a href="{% url 'patient_profile' %}" class="nav-link {% if url_name == 'patient_profile' %}active{% endif %}">Profile</a>
+                        {% elif user.doctor_profile %}
+                            <a href="{% url 'doctor_dashboard' %}" class="nav-link {% if url_name == 'doctor_dashboard' %}active{% endif %}">Sessions</a>
+                            <a href="{% url 'doctor_appointments' %}" class="nav-link {% if url_name == 'doctor_appointments' or url_name == 'doctor_update_booking' %}active{% endif %}">Appointments</a>
+                            <a href="{% url 'doctor_patients' %}" class="nav-link {% if url_name == 'doctor_patients' %}active{% endif %}">Patients</a>
+                            <a href="{% url 'doctor_reports' %}" class="nav-link {% if url_name == 'doctor_reports' %}active{% endif %}">Reports</a>
+                            <a href="{% url 'doctor_profile' %}" class="nav-link {% if url_name == 'doctor_profile' %}active{% endif %}">Profile</a>
+                        {% elif user.is_staff %}
+                            <a href="{% url 'admin_dashboard' %}" class="nav-link {% if url_name == 'admin_dashboard' %}active{% endif %}">Dashboard</a>
+                            <a href="{% url 'admin_doctors' %}" class="nav-link {% if 'admin_' in url_name and 'doctor' in url_name %}active{% endif %}">Doctors</a>
+                            <a href="{% url 'admin_patients' %}" class="nav-link {% if url_name == 'admin_patients' %}active{% endif %}">Patients</a>
+                            <a href="{% url 'admin_appointments' %}" class="nav-link {% if 'admin_' in url_name and 'booking' in url_name or url_name == 'admin_appointments' %}active{% endif %}">Appointments</a>
+                            <a href="{% url 'admin_sessions' %}" class="nav-link {% if 'admin_' in url_name and 'session' in url_name %}active{% endif %}">Sessions</a>
+                            <a href="{% url 'admin_reports' %}" class="nav-link {% if url_name == 'admin_reports' %}active{% endif %}">Reports</a>
+                            <a href="{% url 'admin_settings' %}" class="nav-link {% if url_name == 'admin_settings' %}active{% endif %}">Settings</a>
+                        {% endif %}
+                        <a href="{% url 'help' %}" class="nav-link {% if url_name == 'help' %}active{% endif %}">Help</a>
+                        <form method="post" action="{% url 'logout' %}" class="nav-logout-form">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link-btn">Sign out</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'home' %}" class="nav-link {% if url_name == 'home' %}active{% endif %}">Home</a>
+                        <a href="{% url 'help' %}" class="nav-link {% if url_name == 'help' %}active{% endif %}">Help</a>
+                        <a href="{% url 'login' %}" class="nav-link {% if url_name == 'login' %}active{% endif %}">Sign in</a>
+                        <a href="{% url 'register' %}" class="nav-link {% if url_name == 'register' %}active{% endif %}">Register</a>
+                    {% endif %}
+                {% endwith %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

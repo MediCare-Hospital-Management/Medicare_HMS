@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Doctor Reports - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Consultation Reports</h1>
+        <p class="page-subtitle">Filter attendance by date range, print, or download as CSV.</p>
+    </div>
+    <div class="role-actions no-print">
+        <a href="?{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}export=csv" class="btn btn-secondary">Export CSV</a>
+        <button type="button" class="btn" onclick="window.print()">Print report</button>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Bookings</div>
+        <div class="kpi-value">{{ summary.total }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Scheduled</div>
+        <div class="kpi-value">{{ summary.scheduled }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Completed</div>
+        <div class="kpi-value">{{ summary.completed }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Cancelled</div>
+        <div class="kpi-value">{{ summary.cancelled }}</div>
+    </div>
+</section>
+
+<form method="get" class="filter-bar no-print">
+    <label for="date_from" class="muted">From</label>
+    <input id="date_from" type="date" name="date_from" value="{{ date_from }}" style="min-height: 38px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);">
+    <label for="date_to" class="muted">To</label>
+    <input id="date_to" type="date" name="date_to" value="{{ date_to }}" style="min-height: 38px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);">
+    <button type="submit" class="btn-small">Apply filter</button>
+    <a href="{% url 'doctor_reports' %}" class="btn-small btn-secondary">Clear</a>
+</form>
+
+<section class="card table-card">
+    {% if bookings %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>NIC</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.patient.user.get_full_name|default:booking.patient.user.username }}</td>
+                            <td>{{ booking.patient.nic }}</td>
+                            <td>{{ booking.session.session_date }}</td>
+                            <td>{{ booking.session.start_time }} – {{ booking.session.end_time }}</td>
+                            <td><span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                            <td>{{ booking.notes|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No bookings in this range</h3>
+            <p class="muted">Adjust the date filters to view appointments from other dates.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

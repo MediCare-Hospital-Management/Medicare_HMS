@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Manage Patients - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Patient Records</h1>
+        <p class="page-subtitle">Search registered patients and view their appointment totals.</p>
+    </div>
+</div>
+
+<form method="get" class="search-bar" role="search" style="margin-bottom: 24px;">
+    <label for="admin-patient-search" class="sr-only">Search patients</label>
+    <input id="admin-patient-search" type="text" name="q" value="{{ query }}" placeholder="Search by name, NIC, or email">
+    <button type="submit" class="btn">Search</button>
+</form>
+
+<section class="card table-card">
+    {% if patients %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>NIC</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th class="col-num">Bookings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                        <tr>
+                            <td>
+                                <strong>{{ patient.user.get_full_name|default:patient.user.username }}</strong>
+                                <div class="muted" style="font-size: 0.825rem;">@{{ patient.user.username }}</div>
+                            </td>
+                            <td>{{ patient.nic }}</td>
+                            <td>{{ patient.user.email|default:"—" }}</td>
+                            <td>{{ patient.phone_number|default:"—" }}</td>
+                            <td class="col-num">{{ patient.booking_count }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No patients found</h3>
+            <p class="muted">No patient accounts match your search query.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

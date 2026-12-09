@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Find a Doctor - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Find a Doctor</h1>
+        <p class="page-subtitle">Search by doctor name or medical specialty and choose an open session.</p>
+    </div>
+    <a href="{% url 'patient_dashboard' %}" class="btn btn-secondary">My Appointments</a>
+</div>
+
+<form method="get" class="search-bar" role="search">
+    <label for="doctor-search" class="sr-only">Search by doctor name or specialty</label>
+    <input id="doctor-search" type="text" name="q" value="{{ query }}" placeholder="e.g. Cardiology or Dr. Silva">
+    <button type="submit" class="btn">Search</button>
+</form>
+
+{% if doctors %}
+    <div class="doctor-grid">
+        {% for doctor in doctors %}
+            <article class="card doctor-card">
+                <div class="doctor-header">
+                    {% if doctor.profile_picture %}
+                        <img class="doctor-avatar" src="{{ doctor.profile_picture.url }}" alt="Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}">
+                    {% else %}
+                        <img class="doctor-avatar" src="{% static 'images/doctor-placeholder.png' %}" alt="Doctor avatar">
+                    {% endif %}
+                    <div>
+                        <h3>Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</h3>
+                        <p class="doctor-specialty">{{ doctor.specialty }}</p>
+                    </div>
+                </div>
+
+                {% if doctor.bio %}
+                    <p class="doctor-bio">{{ doctor.bio }}</p>
+                {% endif %}
+
+                <div>
+                    <h4>Available Sessions</h4>
+                    <ul class="session-list">
+                        {% for session in doctor.sessions.all %}
+                            {% if session.status == "open" %}
+                                <li class="session-item">
+                                    <div class="session-meta">
+                                        <span class="session-date">{{ session.session_date }}</span>
+                                        <span class="session-time">{{ session.start_time }} – {{ session.end_time }} ({{ session.slots_left }} left)</span>
+                                    </div>
+                                    <a href="{% url 'book_session' session.id %}" class="btn-small">Book slot</a>
+                                </li>
+                            {% endif %}
+                        {% empty %}
+                            <li class="muted">No open sessions right now.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <section class="card empty-state" style="margin-top: 24px;">
+        <div class="empty-state-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+        </div>
+        <h3>No matching doctors found</h3>
+        <p class="muted">Try another name or specialty, or clear your search filter.</p>
+        <a href="{% url 'search_doctors' %}" class="btn btn-secondary">Show all doctors</a>
+    </section>
+{% endif %}
+{% endblock %}

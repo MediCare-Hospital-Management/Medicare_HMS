@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+<link rel="apple-touch-icon" href="{% static 'images/logo.png' %}">
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/admin_theme.css' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}">
+        <img src="{% static 'images/logo.png' %}" alt="MediCare HMS logo" class="admin-brand-logo">
+        <span>MediCare HMS Administration</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+<a href="{% url 'admin_dashboard' %}" style="margin-right: 12px; font-weight: 600;">Admin Portal</a>
+<a href="{% url 'home' %}" style="font-weight: 600;">View Site</a>
+{% endblock %}

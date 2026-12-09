@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Manage Appointments - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>All Appointments</h1>
+        <p class="page-subtitle">Monitor and update patient appointment statuses across the hospital.</p>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <a href="{% url 'admin_appointments' %}" class="filter-pill {% if not status_filter %}active{% endif %}">All</a>
+    <a href="?status=scheduled" class="filter-pill {% if status_filter == 'scheduled' %}active{% endif %}">Scheduled</a>
+    <a href="?status=completed" class="filter-pill {% if status_filter == 'completed' %}active{% endif %}">Completed</a>
+    <a href="?status=cancelled" class="filter-pill {% if status_filter == 'cancelled' %}active{% endif %}">Cancelled</a>
+</div>
+
+<section class="card table-card">
+    {% if bookings %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date &amp; Time</th>
+                        <th>Status</th>
+                        <th class="col-actions">Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.patient.user.get_full_name|default:booking.patient.user.username }}</td>
+                            <td>Dr. {{ booking.session.doctor.user.get_full_name|default:booking.session.doctor.user.username }}</td>
+                            <td>{{ booking.session.session_date }} ({{ booking.session.start_time }})</td>
+                            <td><span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                            <td class="col-actions">
+                                <div class="table-actions-group">
+                                    {% if booking.status != 'completed' %}
+                                        <form method="post" action="{% url 'admin_update_booking' booking.id %}" class="inline-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="completed">
+                                            <button type="submit" class="btn-small">Complete</button>
+                                        </form>
+                                    {% endif %}
+                                    {% if booking.status != 'cancelled' %}
+                                        <form method="post" action="{% url 'admin_update_booking' booking.id %}" class="inline-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="cancelled">
+                                            <button type="submit" class="btn-small btn-danger">Cancel</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No appointments found</h3>
+            <p class="muted">No bookings match the selected status filter.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

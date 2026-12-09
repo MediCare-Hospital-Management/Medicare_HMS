@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Admin Reports & Audit Log - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Reports &amp; Audit Trail</h1>
+        <p class="page-subtitle">Doctor activity metrics, hospital totals, and administrative action history.</p>
+    </div>
+    <div class="role-actions no-print">
+        <a href="?export=csv" class="btn btn-secondary">Export CSV</a>
+        <button type="button" class="btn" onclick="window.print()">Print report</button>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Patients</div>
+        <div class="kpi-value">{{ total_patients }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Total Bookings</div>
+        <div class="kpi-value">{{ total_bookings }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Doctors Tracked</div>
+        <div class="kpi-value">{{ doctor_stats|length }}</div>
+    </div>
+</section>
+
+<div class="section-stack">
+    <section class="card table-card">
+        <div style="padding: 20px 24px 12px;">
+            <h2>Doctor Activity Statistics</h2>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Specialty</th>
+                        <th>Status</th>
+                        <th class="col-num">Sessions</th>
+                        <th class="col-num">Bookings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in doctor_stats %}
+                        <tr>
+                            <td>Dr. {{ doc.user.get_full_name|default:doc.user.username }}</td>
+                            <td>{{ doc.specialty }}</td>
+                            <td>
+                                {% if doc.is_active_doctor %}
+                                    <span class="badge badge-open">Active</span>
+                                {% else %}
+                                    <span class="badge badge-cancelled">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-num">{{ doc.session_count }}</td>
+                            <td class="col-num">{{ doc.booking_count }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card table-card">
+        <div style="padding: 20px 24px 12px;">
+            <h2>Administrative Audit Log</h2>
+        </div>
+        {% if audit_logs %}
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Actor</th>
+                            <th>Action</th>
+                            <th>Target</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in audit_logs %}
+                            <tr>
+                                <td class="muted">{{ log.created_at|date:"Y-m-d H:i" }}</td>
+                                <td>{{ log.actor.username|default:"System" }}</td>
+                                <td><strong>{{ log.action }}</strong></td>
+                                <td>{{ log.target_type }}{% if log.target_id %} #{{ log.target_id }}{% endif %}</td>
+                                <td>{{ log.details|default:"—" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p class="muted">No audit events recorded yet.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

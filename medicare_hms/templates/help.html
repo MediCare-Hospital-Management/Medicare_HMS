@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Help & FAQ - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Help &amp; Frequently Asked Questions</h1>
+        <p class="page-subtitle">Quick guidance for patients, doctors, and hospital administrators.</p>
+    </div>
+    <a href="{% url 'home' %}" class="btn btn-secondary">Back to home</a>
+</div>
+
+<section class="faq-list">
+    <article class="card">
+        <h3>How do I book an appointment as a patient?</h3>
+        <p class="muted">Create a patient account from <strong>Register</strong>, sign in, open <strong>Doctors</strong> or <strong>Sessions</strong>, select an open slot, and click <strong>Confirm appointment</strong>.</p>
+    </article>
+
+    <article class="card">
+        <h3>Can I cancel a booking or delete my patient account?</h3>
+        <p class="muted">Yes. Open <strong>Appointments</strong> to cancel any scheduled booking. If you want to delete your account from <strong>Profile</strong>, please cancel any pending scheduled appointments first.</p>
+    </article>
+
+    <article class="card">
+        <h3>How do doctors get login access and manage sessions?</h3>
+        <p class="muted">Doctor accounts are created by the hospital administrator. Once signed in, doctors can create, edit, or cancel consultation sessions, update patient notes, and upload their profile photo from <strong>Profile</strong>.</p>
+    </article>
+
+    <article class="card">
+        <h3>How do administrators manage doctors, reports, and backups?</h3>
+        <p class="muted">Administrators can sign in to the <strong>Admin Portal</strong> to add/deactivate doctors, oversee schedules and bookings, export CSV reports, configure retention settings, and download system backups.</p>
+    </article>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit Doctor{% else %}Add Doctor{% endif %} - MediCare HMS{% endblock %}
+{% block content %}
+<section class="card form-card" style="max-width: 560px;">
+    <h1>{% if is_edit %}Edit Doctor Profile{% else %}Add New Doctor{% endif %}</h1>
+    <p class="muted">
+        {% if is_edit %}
+            Update profile details for Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}.
+        {% else %}
+            Create login credentials and a medical profile for a new doctor.
+        {% endif %}
+    </p>
+
+    <form method="post" enctype="multipart/form-data" class="form-stack">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+        <button type="submit" class="btn">{% if is_edit %}Save changes{% else %}Create doctor account{% endif %}</button>
+    </form>
+
+    <div class="auth-links">
+        <a href="{% url 'admin_doctors' %}">Back to Doctor Management</a>
+    </div>
+</section>
+{% endblock %}

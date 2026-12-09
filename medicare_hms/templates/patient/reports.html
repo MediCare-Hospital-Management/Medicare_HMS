@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Appointment Report - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Appointment History &amp; Report</h1>
+        <p class="page-subtitle">Filter, print, or export your consultation records.</p>
+    </div>
+    <div class="role-actions no-print">
+        <a href="?{% if status_filter %}status={{ status_filter }}&{% endif %}export=csv" class="btn btn-secondary">Export CSV</a>
+        <button type="button" class="btn" onclick="window.print()">Print report</button>
+    </div>
+</div>
+
+<div class="filter-bar no-print">
+    <a href="{% url 'patient_reports' %}" class="filter-pill {% if not status_filter %}active{% endif %}">All</a>
+    <a href="?status=scheduled" class="filter-pill {% if status_filter == 'scheduled' %}active{% endif %}">Scheduled</a>
+    <a href="?status=completed" class="filter-pill {% if status_filter == 'completed' %}active{% endif %}">Completed</a>
+    <a href="?status=cancelled" class="filter-pill {% if status_filter == 'cancelled' %}active{% endif %}">Cancelled</a>
+</div>
+
+<section class="card table-card">
+    {% if bookings %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Specialty</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Consultation Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>Dr. {{ booking.session.doctor.user.get_full_name|default:booking.session.doctor.user.username }}</td>
+                            <td>{{ booking.session.doctor.specialty }}</td>
+                            <td>{{ booking.session.session_date }}</td>
+                            <td>{{ booking.session.start_time }} – {{ booking.session.end_time }}</td>
+                            <td><span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                            <td>{{ booking.notes|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No records match this filter</h3>
+            <p class="muted">Select another status filter or book a new appointment.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

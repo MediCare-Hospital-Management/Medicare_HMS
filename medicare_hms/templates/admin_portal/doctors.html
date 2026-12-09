@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Manage Doctors - MediCare HMS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Doctor Management</h1>
+        <p class="page-subtitle">Add, update, or deactivate doctor profiles.</p>
+    </div>
+    <a href="{% url 'admin_add_doctor' %}" class="btn">+ Add doctor</a>
+</div>
+
+<form method="get" class="search-bar" role="search" style="margin-bottom: 24px;">
+    <label for="admin-doctor-search" class="sr-only">Search doctors</label>
+    <input id="admin-doctor-search" type="text" name="q" value="{{ query }}" placeholder="Search by name, username, or specialty">
+    <button type="submit" class="btn">Search</button>
+</form>
+
+<section class="card table-card">
+    {% if doctors %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Specialty</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doctor in doctors %}
+                        <tr>
+                            <td>
+                                <div class="doctor-header" style="gap: 10px;">
+                                    {% if doctor.profile_picture %}
+                                        <img class="doctor-avatar" style="width: 36px; height: 36px;" src="{{ doctor.profile_picture.url }}" alt="">
+                                    {% else %}
+                                        <img class="doctor-avatar" style="width: 36px; height: 36px;" src="{% static 'images/doctor-placeholder.png' %}" alt="">
+                                    {% endif %}
+                                    <div>
+                                        <strong>Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</strong>
+                                        <div class="muted" style="font-size: 0.825rem;">@{{ doctor.user.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ doctor.specialty }}</td>
+                            <td>{{ doctor.phone_number|default:"—" }}</td>
+                            <td>
+                                {% if doctor.is_active_doctor %}
+                                    <span class="badge badge-open">Active</span>
+                                {% else %}
+                                    <span class="badge badge-cancelled">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-actions">
+                                <div class="table-actions-group">
+                                    <a href="{% url 'admin_edit_doctor' doctor.id %}" class="btn-small btn-secondary">Edit</a>
+                                    <form method="post" action="{% url 'admin_toggle_doctor' doctor.id %}" class="inline-form">
+                                        {% csrf_token %}
+                                        {% if doctor.is_active_doctor %}
+                                            <button type="submit" class="btn-small btn-danger">Deactivate</button>
+                                        {% else %}
+                                            <button type="submit" class="btn-small">Reactivate</button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No doctors found</h3>
+            <p class="muted">Add a doctor profile to get started.</p>
+            <a href="{% url 'admin_add_doctor' %}" class="btn">Add doctor</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
