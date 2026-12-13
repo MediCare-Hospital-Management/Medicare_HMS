@@ -13,7 +13,7 @@ admin.site.site_header = "MediCare HMS Administration"
 admin.site.site_title = "MediCare HMS Admin"
 admin.site.index_title = "Hospital System Administration"
 
-
+# Admin Operations
 @admin.register(Patient)
 class PatientAdmin(admin.ModelAdmin):
     list_display = ('user', 'nic', 'phone_number', 'gender', 'date_of_birth')
