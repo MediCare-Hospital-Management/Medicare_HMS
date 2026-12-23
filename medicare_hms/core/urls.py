@@ -1,3 +1,5 @@
+"""URL routing for public, authentication, patient, doctor, and admin portal views."""
+
 from django.urls import path
 from django.contrib.auth.views import LogoutView
 from . import views

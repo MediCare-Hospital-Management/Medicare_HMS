@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{% if selected_role_label %}{{ selected_role_label }} - {% endif %}Sign in{% endblock %}
 {% block content %}
+{# Role-aware login page: adapts heading and helper text using optional selected_role / selected_role_label context. #}
 <section class="card auth-card">
     <h1>{% if selected_role_label %}{{ selected_role_label }} Login{% else %}Sign in{% endif %}</h1>
+    {# Tailor guidance copy based on the portal selected on the home page #}
     {% if selected_role == 'doctor' %}
         <p class="muted">Doctor accounts are provisioned by your hospital administrator.</p>
     {% elif selected_role == 'admin' %}
@@ -19,6 +21,7 @@
     </form>
 
     <div class="auth-links">
+        {# Self-registration is only available to patients; doctors and admins are provisioned by staff #}
         {% if selected_role != 'doctor' and selected_role != 'admin' %}
             <span>New patient? <a href="{% url 'register' %}">Create patient account</a></span>
         {% endif %}

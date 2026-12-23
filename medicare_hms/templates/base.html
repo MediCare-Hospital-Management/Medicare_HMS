@@ -1,4 +1,5 @@
 {% load static %}
+{# Base layout template: defines the sticky role-aware navbar, flash messages, and main content container. #}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,8 +22,10 @@
             </a>
 
             <nav class="nav-links" aria-label="Main navigation">
+                {# Resolve active URL name once so each portal tab can highlight the current route #}
                 {% with url_name=request.resolver_match.url_name|default:"" %}
                     {% if user.is_authenticated %}
+                        {# Render portal-specific navigation links based on the user's profile or staff flag #}
                         {% if user.patient_profile %}
                             <a href="{% url 'patient_dashboard' %}" class="nav-link {% if url_name == 'patient_dashboard' %}active{% endif %}">Appointments</a>
                             <a href="{% url 'search_doctors' %}" class="nav-link {% if url_name == 'search_doctors' %}active{% endif %}">Doctors</a>
@@ -45,6 +48,7 @@
                             <a href="{% url 'admin_settings' %}" class="nav-link {% if url_name == 'admin_settings' %}active{% endif %}">Settings</a>
                         {% endif %}
                         <a href="{% url 'help' %}" class="nav-link {% if url_name == 'help' %}active{% endif %}">Help</a>
+                        {# Use a POST form with CSRF protection for logout (Django 5+ requirement) #}
                         <form method="post" action="{% url 'logout' %}" class="nav-logout-form">
                             {% csrf_token %}
                             <button type="submit" class="nav-link-btn">Sign out</button>
@@ -61,6 +65,7 @@
     </header>
 
     <main class="container">
+        {# Display Django flash messages (success, error, warning) styled via message.tags #}
         {% if messages %}
             {% for message in messages %}
                 <div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>

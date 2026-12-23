@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Admin Dashboard - MediCare HMS{% endblock %}
 {% block content %}
+{# Administrator Dashboard: displays hospital-wide KPI cards, recent bookings, and recent audit log events. #}
 <div class="page-header">
     <div>
         <h1>Administrator Dashboard</h1>
@@ -12,6 +13,7 @@
     </div>
 </div>
 
+{# Operational KPI summary tiles populated by views.admin_dashboard #}
 <section class="kpi-grid">
     <div class="kpi-card">
         <div class="kpi-label">Active Doctors</div>
@@ -31,6 +33,7 @@
     </div>
 </section>
 
+{# Two-column overview of latest bookings and administrative audit entries #}
 <div class="split-grid">
     <section class="card table-card">
         <div style="padding: 20px 24px 12px; display: flex; justify-content: space-between; align-items: center;">

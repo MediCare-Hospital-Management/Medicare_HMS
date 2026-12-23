@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{% if is_edit %}Edit Doctor{% else %}Add Doctor{% endif %} - MediCare HMS{% endblock %}
 {% block content %}
+{# Admin Doctor Form (FR4 / FR7): shared create/edit template controlled by the is_edit context flag. #}
 <section class="card form-card" style="max-width: 560px;">
     <h1>{% if is_edit %}Edit Doctor Profile{% else %}Add New Doctor{% endif %}</h1>
     <p class="muted">
@@ -11,6 +12,7 @@
         {% endif %}
     </p>
 
+    {# enctype="multipart/form-data" is required for optional doctor profile_picture uploads #}
     <form method="post" enctype="multipart/form-data" class="form-stack">
         {% csrf_token %}
         {{ form.non_field_errors }}

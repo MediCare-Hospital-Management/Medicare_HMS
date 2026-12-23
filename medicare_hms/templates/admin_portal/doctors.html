@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}Manage Doctors - MediCare HMS{% endblock %}
 {% block content %}
+{# Admin Doctor Management (FR4 / FR7): search doctors, edit profiles, or soft-deactivate/reactivate accounts. #}
 <div class="page-header">
     <div>
         <h1>Doctor Management</h1>
@@ -57,6 +58,7 @@
                             <td class="col-actions">
                                 <div class="table-actions-group">
                                     <a href="{% url 'admin_edit_doctor' doctor.id %}" class="btn-small btn-secondary">Edit</a>
+                                    {# POST form triggers FR7 guard (blocks deactivation if upcoming bookings exist) #}
                                     <form method="post" action="{% url 'admin_toggle_doctor' doctor.id %}" class="inline-form">
                                         {% csrf_token %}
                                         {% if doctor.is_active_doctor %}

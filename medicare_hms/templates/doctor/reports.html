@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Doctor Reports - MediCare HMS{% endblock %}
 {% block content %}
+{# Doctor Consultation Reports (SRS 3.1.4): KPI summary cards, date-range filter, print, and CSV export. #}
 <div class="page-header">
     <div>
         <h1>Consultation Reports</h1>
@@ -12,6 +13,7 @@
     </div>
 </div>
 
+{# KPI breakdown reflecting the currently filtered booking queryset #}
 <section class="kpi-grid">
     <div class="kpi-card">
         <div class="kpi-label">Total Bookings</div>
@@ -31,6 +33,7 @@
     </div>
 </section>
 
+{# Date-range filter form (hidden when printing) #}
 <form method="get" class="filter-bar no-print">
     <label for="date_from" class="muted">From</label>
     <input id="date_from" type="date" name="date_from" value="{{ date_from }}" style="min-height: 38px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);">

@@ -36,6 +36,7 @@
     --font-family-primary: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
 }
 
+/* Global typography and background overrides */
 body {
     font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
     background: #f6f9fc;
@@ -45,6 +46,7 @@ h1, h2, h3, #site-name {
     font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
 }
 
+/* Header, branding mark, and user tools */
 #header {
     border-bottom: 1px solid #dce6f0;
     padding: 12px 24px;
@@ -87,6 +89,7 @@ h1, h2, h3, #site-name {
     font-weight: 600;
 }
 
+/* Admin module cards, breadcrumbs, and action buttons */
 .module {
     border: 1px solid #dce6f0;
     border-radius: 10px;

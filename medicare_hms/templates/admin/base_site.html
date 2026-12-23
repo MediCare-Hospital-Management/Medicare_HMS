@@ -1,5 +1,6 @@
 {% extends "admin/base.html" %}
 {% load static %}
+{# Customizes Django's built-in /admin/ site branding, favicon, fonts, and CSS theme. #}
 
 {% block extrahead %}
 {{ block.super }}
@@ -9,6 +10,7 @@
 
 {% block extrastyle %}
 {{ block.super }}
+{# Load Google Fonts and admin_theme.css to match the MediCare HMS design system #}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -25,6 +27,7 @@
 {% endblock %}
 
 {% block nav-global %}
+{# Quick navigation links back to the custom Admin Portal and public home page #}
 <a href="{% url 'admin_dashboard' %}" style="margin-right: 12px; font-weight: 600;">Admin Portal</a>
 <a href="{% url 'home' %}" style="font-weight: 600;">View Site</a>
 {% endblock %}

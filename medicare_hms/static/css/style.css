@@ -1,3 +1,4 @@
+/* MediCare HMS global design tokens and shared UI stylesheet */
 :root {
     --bg: #f6f9fc;
     --surface: #ffffff;
@@ -35,6 +36,7 @@
     --font-body: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
+/* Base reset and typography */
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
@@ -834,12 +836,14 @@ textarea:focus-visible {
     flex-wrap: wrap;
 }
 
+/* Responsive layout breakpoints and print-friendly report rules */
 @media (max-width: 860px) {
     .split-grid {
         grid-template-columns: 1fr;
     }
 }
 
+/* Print-friendly report rules: hide chrome and interactive controls */
 @media print {
     .navbar, .no-print {
         display: none !important;
@@ -852,6 +856,7 @@ textarea:focus-visible {
     }
 }
 
+/* Tablet and mobile layout breakpoints */
 @media (max-width: 860px) {
     .hero {
         grid-template-columns: 1fr;
