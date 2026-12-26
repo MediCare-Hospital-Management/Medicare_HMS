@@ -1,3 +1,5 @@
+"""Domain models for the MediCare HMS core application (patients, doctors, sessions, bookings, audit, and archival)."""
+
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
@@ -15,6 +17,7 @@ class Patient(models.Model):
     address = models.CharField(max_length=255, blank=True)
 
     def __str__(self):
+        """Return a readable patient display label falling back to username."""
         return f"{self.user.get_full_name() or self.user.username} (Patient)"
 
 
@@ -28,6 +31,7 @@ class Doctor(models.Model):
     is_active_doctor = models.BooleanField(default=True)  # soft-delete flag (FR7)
 
     def __str__(self):
+        """Return a prefixed doctor label with specialty for admin and UI display."""
         return f"Dr. {self.user.get_full_name() or self.user.username} - {self.specialty}"
 
 
@@ -55,6 +59,7 @@ class AppointmentSession(models.Model):
     class Meta:
         ordering = ['session_date', 'start_time']
         constraints = [
+            # Prevent duplicate session start slots for the same doctor on the same date
             models.UniqueConstraint(
                 fields=['doctor', 'session_date', 'start_time'],
                 name='unique_doctor_slot_start'
@@ -68,6 +73,7 @@ class AppointmentSession(models.Model):
         if self.end_time <= self.start_time:
             raise ValidationError("End time must be after start time.")
 
+        # Check active/full sessions on the same date, excluding self when editing
         overlapping = AppointmentSession.objects.filter(
             doctor=self.doctor,
             session_date=self.session_date,
@@ -84,17 +90,21 @@ class AppointmentSession(models.Model):
 
     @property
     def booked_count(self):
+        """Count only active 'scheduled' bookings toward session capacity."""
         return self.bookings.filter(status='scheduled').count()
 
     @property
     def is_full(self):
+        """Return True once scheduled bookings reach or exceed max_capacity."""
         return self.booked_count >= self.max_capacity
 
     @property
     def slots_left(self):
+        """Return remaining bookable slots, clamped at zero."""
         return max(0, self.max_capacity - self.booked_count)
 
     def __str__(self):
+        """Return a concise doctor, date, and time window summary."""
         return f"{self.doctor} | {self.session_date} {self.start_time}-{self.end_time}"
 
 
@@ -115,10 +125,12 @@ class Booking(models.Model):
     class Meta:
         ordering = ['-booked_at']
         constraints = [
+            # Enforce at most one booking record per patient per session
             models.UniqueConstraint(fields=['patient', 'session'], name='unique_patient_session_booking')
         ]
 
     def __str__(self):
+        """Return a readable mapping of patient to booked session."""
         return f"{self.patient} -> {self.session}"
 
 
@@ -131,10 +143,12 @@ class SystemSetting(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
+        """Return the configured hospital settings label."""
         return f"{self.hospital_name} Settings"
 
     @classmethod
     def get_solo(cls):
+        """Fetch or initialize the singleton SystemSetting row (pk=1)."""
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
 
@@ -154,6 +168,7 @@ class AuditLog(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
+        """Return a timestamped summary of the audited action."""
         return f"[{self.created_at:%Y-%m-%d %H:%M}] {self.action}"
 
 
@@ -177,4 +192,5 @@ class ArchivedRecord(models.Model):
         ordering = ['-archived_at']
 
     def __str__(self):
+        """Return the archived record type, original primary key, and record date."""
         return f"{self.get_record_type_display()} #{self.original_id} ({self.record_date})"

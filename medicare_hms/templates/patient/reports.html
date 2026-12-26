@@ -1,17 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Appointment Report - MediCare HMS{% endblock %}
 {% block content %}
+{# Patient Appointment Report (SRS 3.1.4): status-filtered consultation history with CSV export and print support. #}
 <div class="page-header">
     <div>
         <h1>Appointment History &amp; Report</h1>
         <p class="page-subtitle">Filter, print, or export your consultation records.</p>
     </div>
+    {# Export and print controls are hidden automatically in @media print via .no-print #}
     <div class="role-actions no-print">
         <a href="?{% if status_filter %}status={{ status_filter }}&{% endif %}export=csv" class="btn btn-secondary">Export CSV</a>
         <button type="button" class="btn" onclick="window.print()">Print report</button>
     </div>
 </div>
 
+{# Status filter pills preserve selected query parameter across views #}
 <div class="filter-bar no-print">
     <a href="{% url 'patient_reports' %}" class="filter-pill {% if not status_filter %}active{% endif %}">All</a>
     <a href="?status=scheduled" class="filter-pill {% if status_filter == 'scheduled' %}active{% endif %}">Scheduled</a>

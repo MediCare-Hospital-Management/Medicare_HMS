@@ -36,6 +36,7 @@
     --font-family-primary: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
 }
 
+/* Global typography and background overrides */
 body {
     font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
     background: #f6f9fc;
@@ -45,6 +46,7 @@ h1, h2, h3, #site-name {
     font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
 }
 
+/* Header, branding mark, and user tools */
 #header {
     border-bottom: 1px solid #dce6f0;
     padding: 12px 24px;
@@ -87,6 +89,7 @@ h1, h2, h3, #site-name {
     font-weight: 600;
 }
 
+/* Admin module cards, breadcrumbs, and action buttons */
 .module {
     border: 1px solid #dce6f0;
     border-radius: 10px;
@@ -112,4 +115,62 @@ div.breadcrumbs {
 .button, input[type=submit], input[type=button], .submit-row input, a.button {
     border-radius: 6px;
     font-weight: 600;
+}
+
+/* Password visibility toggle for Django Admin forms */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
+.password-field-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+}
+
+.login .form-row .password-field-wrap {
+    display: flex;
+    width: 100%;
+}
+
+.password-field-wrap > input[type="password"],
+.password-field-wrap > input[type="text"] {
+    padding-right: 38px !important;
+    box-sizing: border-box;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #475569;
+    cursor: pointer;
+}
+
+.password-toggle-btn:hover {
+    color: #0f172a;
+    background: #f0f6fa;
+}
+
+.password-toggle-btn:focus-visible {
+    outline: 2px solid #0369a1;
+    outline-offset: 1px;
+    color: #0369a1;
+}
+
+.password-toggle-btn svg {
+    display: block;
+    pointer-events: none;
 }

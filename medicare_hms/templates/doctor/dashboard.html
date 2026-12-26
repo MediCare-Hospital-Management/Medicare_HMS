@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Doctor Dashboard - MediCare HMS{% endblock %}
 {% block content %}
+{# Doctor Dashboard: lists the doctor's upcoming open/full consultation sessions with edit and cancel controls. #}
 <div class="page-header">
     <div>
         <h1>My Sessions</h1>
@@ -30,6 +31,7 @@
                             <td class="col-num">{{ session.booked_count }} / {{ session.max_capacity }}</td>
                             <td><span class="badge badge-{{ session.status }}">{{ session.get_status_display }}</span></td>
                             <td class="col-actions">
+                                {# Edit adjusts date/time/capacity; Cancel marks session and scheduled bookings cancelled #}
                                 <div class="table-actions-group">
                                     <a href="{% url 'edit_session' session.id %}" class="btn-small btn-secondary">Edit</a>
                                     <a href="{% url 'cancel_session' session.id %}" class="btn-small btn-danger">Cancel session</a>

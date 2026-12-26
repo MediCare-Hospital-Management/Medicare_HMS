@@ -1,3 +1,5 @@
+"""View controllers for public pages, authentication, and patient/doctor/admin portals."""
+
 import csv
 from datetime import timedelta
 from functools import wraps
@@ -55,6 +57,7 @@ def _staff_required(view_func):
 
 
 def _log_action(actor, action, target_type='', target_id='', details=''):
+    """Record an administrative or system event in the AuditLog table."""
     AuditLog.objects.create(
         actor=actor,
         action=action,
@@ -65,6 +68,7 @@ def _log_action(actor, action, target_type='', target_id='', details=''):
 
 
 def _csv_response(filename, headers, rows):
+    """Build a downloadable CSV HttpResponse with the given column headers and rows."""
     response = HttpResponse(content_type='text/csv')
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
     writer = csv.writer(response)
@@ -107,6 +111,7 @@ class HMSLoginView(LoginView):
     template_name = 'registration/login.html'
 
     def get_context_data(self, **kwargs):
+        """Pass an optional validated role label from ?role= to tailor the login heading."""
         context = super().get_context_data(**kwargs)
         role = self.request.GET.get('role', '').strip().lower()
         if role in ROLE_PORTAL_LABELS:
@@ -134,7 +139,9 @@ def redirect_after_login(request):
 
 @login_required
 def patient_dashboard(request):
+    """Display the authenticated patient's 10 most recent appointment bookings."""
     patient = get_object_or_404(Patient, user=request.user)
+    # Preload related session and doctor user records to avoid N+1 template queries
     bookings = patient.bookings.select_related('session__doctor__user').order_by('-booked_at')[:10]
     return render(request, 'patient/dashboard.html', {'bookings': bookings})
 
@@ -157,6 +164,7 @@ def search_doctors(request):
 @login_required
 def patient_sessions(request):
     """Patient Flowchart: Browse all upcoming open scheduled sessions."""
+    # Ensure only users with a Patient profile can access patient session browsing
     get_object_or_404(Patient, user=request.user)
     query = request.GET.get('q', '').strip()
     sessions = AppointmentSession.objects.filter(
@@ -185,6 +193,7 @@ def book_session(request, session_id):
     if request.method == 'POST':
         try:
             with transaction.atomic():
+                # Lock the session row for the duration of the transaction to serialize concurrent bookings
                 session = AppointmentSession.objects.select_for_update().get(pk=session_id)
 
                 if session.status != 'open':
@@ -192,6 +201,7 @@ def book_session(request, session_id):
                     return redirect('search_doctors')
 
                 if session.is_full:
+                    # Reconcile stale 'open' status if capacity is already reached
                     session.status = 'full'
                     session.save(update_fields=['status'])
                     messages.error(request, "Sorry, this session just became full.")
@@ -221,6 +231,7 @@ def book_session(request, session_id):
 
 @login_required
 def cancel_booking(request, booking_id):
+    """Cancel a patient's booking and reopen the session if a slot becomes available."""
     patient = get_object_or_404(Patient, user=request.user)
     booking = get_object_or_404(Booking, pk=booking_id, patient=patient)
     booking.status = 'cancelled'
@@ -269,6 +280,7 @@ def patient_delete_account(request):
             )
             return redirect('patient_profile')
         user = request.user
+        # Log out before deleting User so the session invalidates cleanly; cascade removes Patient
         logout(request)
         user.delete()
         messages.success(request, "Your account has been deleted.")
@@ -315,6 +327,7 @@ def patient_reports(request):
 
 @login_required
 def doctor_dashboard(request):
+    """Display the authenticated doctor's upcoming open and full sessions."""
     doctor = get_object_or_404(Doctor, user=request.user)
     upcoming = doctor.sessions.filter(
         session_date__gte=timezone.localdate(),
@@ -362,6 +375,7 @@ def edit_session(request, session_id):
         form = AppointmentSessionForm(request.POST, instance=session)
         if form.is_valid():
             updated = form.save(commit=False)
+            # Prevent shrinking capacity below active scheduled reservations
             if updated.max_capacity < updated.booked_count:
                 form.add_error(
                     'max_capacity',
@@ -370,6 +384,7 @@ def edit_session(request, session_id):
             else:
                 try:
                     updated.full_clean()
+                    # Keep session open/full status aligned with updated capacity unless already cancelled
                     if updated.status != 'cancelled':
                         updated.status = 'full' if updated.is_full else 'open'
                     updated.save()
@@ -386,10 +401,12 @@ def edit_session(request, session_id):
 
 @login_required
 def cancel_session(request, session_id):
+    """Cancel a doctor's session and cascade-cancel all its scheduled bookings."""
     doctor = get_object_or_404(Doctor, user=request.user)
     session = get_object_or_404(AppointmentSession, pk=session_id, doctor=doctor)
     session.status = 'cancelled'
     session.save(update_fields=['status'])
+    # Only scheduled bookings need cancellation; completed/cancelled history stays intact
     session.bookings.filter(status='scheduled').update(status='cancelled')
     messages.success(request, "Session and its bookings have been cancelled.")
     return redirect('doctor_dashboard')
@@ -423,6 +440,7 @@ def doctor_update_booking(request, booking_id):
         if form.is_valid():
             updated = form.save()
             session = updated.session
+            # Reopen a full session if updating this booking freed a scheduled slot
             if session.status == 'full' and not session.is_full:
                 session.status = 'open'
                 session.save(update_fields=['status'])
@@ -663,6 +681,7 @@ def admin_update_booking(request, booking_id):
             booking.status = new_status
             booking.save(update_fields=['status'])
             session = booking.session
+            # Synchronize session availability when a booking changes to/from scheduled
             if session.status == 'full' and not session.is_full:
                 session.status = 'open'
                 session.save(update_fields=['status'])
@@ -839,6 +858,7 @@ def admin_archive_records(request):
 
         archived_count = 0
         with transaction.atomic():
+            # Archive old completed/cancelled bookings first so empty parent sessions can follow
             for b in old_bookings:
                 ArchivedRecord.objects.create(
                     record_type='booking',
@@ -853,6 +873,7 @@ def admin_archive_records(request):
                 b.delete()
                 archived_count += 1
 
+            # Archive only historical sessions that have no remaining bookings (e.g. still scheduled)
             old_sessions = AppointmentSession.objects.filter(
                 session_date__lt=cutoff_date,
             ).annotate(active_bookings=Count('bookings')).filter(active_bookings=0)
