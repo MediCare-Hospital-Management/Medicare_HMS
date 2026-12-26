@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}Find a Doctor - MediCare HMS{% endblock %}
 {% block content %}
+{# Patient Doctor Search (FR3 step 1): filters active doctors by name/specialty and lists their open sessions. #}
 <div class="page-header">
     <div>
         <h1>Find a Doctor</h1>
@@ -21,6 +22,7 @@
         {% for doctor in doctors %}
             <article class="card doctor-card">
                 <div class="doctor-header">
+                    {# Use uploaded profile photo when available, otherwise fall back to static placeholder #}
                     {% if doctor.profile_picture %}
                         <img class="doctor-avatar" src="{{ doctor.profile_picture.url }}" alt="Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}">
                     {% else %}
@@ -39,6 +41,7 @@
                 <div>
                     <h4>Available Sessions</h4>
                     <ul class="session-list">
+                        {# Filter prefetched sessions to show only currently open consultation slots #}
                         {% for session in doctor.sessions.all %}
                             {% if session.status == "open" %}
                                 <li class="session-item">

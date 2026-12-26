@@ -1,3 +1,4 @@
+/* MediCare HMS global design tokens and shared UI stylesheet */
 :root {
     --bg: #f6f9fc;
     --surface: #ffffff;
@@ -35,6 +36,7 @@
     --font-body: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
+/* Base reset and typography */
 *, *::before, *::after {
     box-sizing: border-box;
     margin: 0;
@@ -527,6 +529,58 @@ textarea:focus-visible {
     box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.18);
 }
 
+/* Password visibility toggle (suppresses native Edge reveal icon to avoid duplicates) */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
+.password-field-wrap {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+
+.form-stack .password-field-wrap input[type="password"],
+.form-stack .password-field-wrap input[type="text"] {
+    padding-right: 44px;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.password-toggle-btn:hover {
+    color: var(--text);
+    background: var(--surface-subtle);
+}
+
+.password-toggle-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+    color: var(--primary);
+}
+
+.password-toggle-btn svg {
+    display: block;
+    pointer-events: none;
+}
+
 .helptext {
     font-size: 0.85rem;
     color: var(--text-muted);
@@ -834,12 +888,14 @@ textarea:focus-visible {
     flex-wrap: wrap;
 }
 
+/* Responsive layout breakpoints and print-friendly report rules */
 @media (max-width: 860px) {
     .split-grid {
         grid-template-columns: 1fr;
     }
 }
 
+/* Print-friendly report rules: hide chrome and interactive controls */
 @media print {
     .navbar, .no-print {
         display: none !important;
@@ -852,6 +908,7 @@ textarea:focus-visible {
     }
 }
 
+/* Tablet and mobile layout breakpoints */
 @media (max-width: 860px) {
     .hero {
         grid-template-columns: 1fr;

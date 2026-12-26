@@ -1,3 +1,5 @@
+"""Django forms for registration, profile management, sessions, bookings, and admin settings."""
+
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
@@ -22,18 +24,21 @@ class PatientRegistrationForm(UserCreationForm):
         fields = ['username', 'first_name', 'last_name', 'email', 'password1', 'password2']
 
     def clean_email(self):
+        """Ensure the registration email is not already associated with an account."""
         email = self.cleaned_data['email']
         if User.objects.filter(email=email).exists():
             raise forms.ValidationError("An account with this email already exists.")
         return email
 
     def clean_nic(self):
+        """Ensure the National ID Card number is unique across patient profiles."""
         nic = self.cleaned_data['nic']
         if Patient.objects.filter(nic=nic).exists():
             raise forms.ValidationError("This NIC is already registered.")
         return nic
 
     def save(self, commit=True):
+        """Create the Django User and paired Patient profile record."""
         user = super().save(commit=commit)
         Patient.objects.create(
             user=user,
@@ -58,6 +63,8 @@ class AppointmentSessionForm(forms.ModelForm):
 
 
 class BookingForm(forms.ModelForm):
+    """Minimal booking confirmation form; patient and session are assigned in the view."""
+
     class Meta:
         model = Booking
         fields = []  # patient & session are set in the view, not the form
@@ -70,12 +77,14 @@ class _UserContactMixin(forms.Form):
     email = forms.EmailField(required=True)
 
     def _init_user_fields(self, user):
+        """Pre-populate name/email fields from the linked User instance."""
         self._target_user = user
         self.fields['first_name'].initial = user.first_name
         self.fields['last_name'].initial = user.last_name
         self.fields['email'].initial = user.email
 
     def clean_email(self):
+        """Verify email uniqueness while excluding the current user being edited."""
         email = self.cleaned_data['email']
         qs = User.objects.filter(email=email)
         if getattr(self, '_target_user', None):
@@ -85,6 +94,7 @@ class _UserContactMixin(forms.Form):
         return email
 
     def _save_user_fields(self):
+        """Persist updated contact fields onto the linked User model."""
         user = self._target_user
         user.first_name = self.cleaned_data['first_name']
         user.last_name = self.cleaned_data['last_name']
@@ -103,11 +113,13 @@ class PatientProfileForm(_UserContactMixin, forms.ModelForm):
         }
 
     def __init__(self, *args, user=None, **kwargs):
+        """Initialize the form and load user contact defaults when a User is provided."""
         super().__init__(*args, **kwargs)
         if user is not None:
             self._init_user_fields(user)
 
     def save(self, commit=True):
+        """Save the Patient model and sync User contact fields on commit."""
         patient = super().save(commit=commit)
         if commit and getattr(self, '_target_user', None):
             self._save_user_fields()
@@ -125,11 +137,13 @@ class DoctorProfileForm(_UserContactMixin, forms.ModelForm):
         }
 
     def __init__(self, *args, user=None, **kwargs):
+        """Initialize the form and load user contact defaults when a User is provided."""
         super().__init__(*args, **kwargs)
         if user is not None:
             self._init_user_fields(user)
 
     def save(self, commit=True):
+        """Save the Doctor model and sync User contact fields on commit."""
         doctor = super().save(commit=commit)
         if commit and getattr(self, '_target_user', None):
             self._save_user_fields()
@@ -160,23 +174,27 @@ class AdminCreateDoctorForm(forms.Form):
     profile_picture = forms.ImageField(required=False)
 
     def clean_username(self):
+        """Reject usernames that already exist in auth_user."""
         username = self.cleaned_data['username']
         if User.objects.filter(username=username).exists():
             raise forms.ValidationError("This username is already taken.")
         return username
 
     def clean_email(self):
+        """Reject duplicate email addresses."""
         email = self.cleaned_data['email']
         if User.objects.filter(email=email).exists():
             raise forms.ValidationError("An account with this email already exists.")
         return email
 
     def clean_password(self):
+        """Run Django's configured AUTH_PASSWORD_VALIDATORS on the initial password."""
         password = self.cleaned_data['password']
         validate_password(password)
         return password
 
     def save(self):
+        """Create an active User account and linked Doctor profile."""
         user = User.objects.create_user(
             username=self.cleaned_data['username'],
             first_name=self.cleaned_data['first_name'],
@@ -205,11 +223,13 @@ class AdminEditDoctorForm(_UserContactMixin, forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        """Populate User name/email fields from the existing Doctor instance."""
         super().__init__(*args, **kwargs)
         if self.instance and self.instance.pk:
             self._init_user_fields(self.instance.user)
 
     def save(self, commit=True):
+        """Persist updates to both Doctor and its linked User record."""
         doctor = super().save(commit=commit)
         if commit and getattr(self, '_target_user', None):
             self._save_user_fields()
@@ -229,6 +249,7 @@ class AdminSessionForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        """Restrict selectable doctors to active accounts with preloaded User data."""
         super().__init__(*args, **kwargs)
         self.fields['doctor'].queryset = Doctor.objects.filter(is_active_doctor=True).select_related('user')
 
@@ -241,6 +262,7 @@ class SystemSettingForm(forms.ModelForm):
         fields = ['hospital_name', 'default_max_capacity', 'retention_years']
 
     def clean_retention_years(self):
+        """Enforce the minimum 5-year medical record retention threshold (FR8)."""
         years = self.cleaned_data['retention_years']
         if years < 5:
             raise forms.ValidationError("Hospital retention policy requires at least 5 years (FR8).")

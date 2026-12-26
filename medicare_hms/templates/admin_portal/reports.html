@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Admin Reports & Audit Log - MediCare HMS{% endblock %}
 {% block content %}
+{# Admin Reports & Audit Log (SRS 3.1.4): hospital totals, per-doctor session/booking counts, CSV export, and audit trail. #}
 <div class="page-header">
     <div>
         <h1>Reports &amp; Audit Trail</h1>
@@ -28,6 +29,7 @@
 </section>
 
 <div class="section-stack">
+    {# Doctor activity breakdown annotated via views.admin_reports #}
     <section class="card table-card">
         <div style="padding: 20px 24px 12px;">
             <h2>Doctor Activity Statistics</h2>
@@ -64,6 +66,7 @@
         </div>
     </section>
 
+    {# Chronological administrative audit log (latest 50 entries) #}
     <section class="card table-card">
         <div style="padding: 20px 24px 12px;">
             <h2>Administrative Audit Log</h2>
