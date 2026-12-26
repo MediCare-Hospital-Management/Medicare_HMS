@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Available Sessions - MediCare HMS{% endblock %}
 {% block content %}
+{# Patient Upcoming Sessions: tabular view of all open future sessions across active doctors. #}
 <div class="page-header">
     <div>
         <h1>Scheduled Sessions</h1>
@@ -46,6 +47,7 @@
             </table>
         </div>
     {% else %}
+        {# Empty state shown when no upcoming open sessions match the filter #}
         <div class="empty-state">
             <h3>No open sessions found</h3>
             <p class="muted">Check back later or clear your search filter to view all sessions.</p>

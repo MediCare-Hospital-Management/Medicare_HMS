@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}System Settings & Archival - MediCare HMS{% endblock %}
 {% block content %}
+{# Admin System Settings & Data Archival (FR5 & FR8): global defaults, JSON backup download, and archival runner/search. #}
 <div class="page-header">
     <div>
         <h1>System Settings &amp; Data Archival</h1>
@@ -25,6 +26,7 @@
 
     <section class="card">
         <h2>Data Retention &amp; Archival</h2>
+        {# Displays current FR8 retention threshold (>= 5 years) and triggers atomic archival via POST #}
         <p class="muted">
             Move completed or cancelled bookings and empty sessions older than
             <strong>{{ settings_obj.retention_years }} years</strong> into archival storage.
@@ -46,6 +48,7 @@
     </section>
 </div>
 
+{# Searchable archive log showing the latest 30 matching ArchivedRecord snapshots #}
 <section class="card table-card" style="margin-top: 24px;">
     <div style="padding: 20px 24px 12px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
         <h2>Archived Records</h2>

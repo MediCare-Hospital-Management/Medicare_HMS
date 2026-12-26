@@ -1,3 +1,5 @@
+"""Integration and workflow test suite covering role login, patient/doctor flows, and admin controls."""
+
 from datetime import time, timedelta
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -11,6 +13,7 @@ class HomeAndRoleLoginTests(TestCase):
     """Tests for the role-selection homepage, help page, and role-scoped login view."""
 
     def test_home_and_help_pages_render(self):
+        """Verify public home and FAQ pages render expected portal cards and assets."""
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Patient Portal')
@@ -23,6 +26,7 @@ class HomeAndRoleLoginTests(TestCase):
         self.assertContains(help_resp, 'Frequently Asked Questions')
 
     def test_login_page_displays_selected_role_heading(self):
+        """Verify ?role= adjusts the login heading and hides patient signup for doctors."""
         patient_resp = self.client.get(f"{reverse('login')}?role=patient")
         self.assertEqual(patient_resp.status_code, 200)
         self.assertContains(patient_resp, 'Patient Portal Login')
@@ -34,6 +38,7 @@ class HomeAndRoleLoginTests(TestCase):
         self.assertNotContains(doctor_resp, 'Create patient account')
 
     def test_login_page_ignores_unknown_role(self):
+        """Verify unrecognized ?role= values fall back to the generic sign-in heading."""
         response = self.client.get(f"{reverse('login')}?role=invalid")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '<h1>Sign in</h1>', html=True)
@@ -43,6 +48,7 @@ class SRSWorkflowTests(TestCase):
     """Tests for FR2, FR4, FR5, FR6, FR7, FR8, reporting, and styled admin."""
 
     def setUp(self):
+        """Seed baseline admin, doctor, patient, session, and booking fixtures."""
         self.today = timezone.localdate()
         self.admin_user = User.objects.create_user(
             username='admin_test', email='admin@test.local', password='Password@123', is_staff=True, is_superuser=True
@@ -67,6 +73,7 @@ class SRSWorkflowTests(TestCase):
         self.booking = Booking.objects.create(patient=self.patient, session=self.session, status='scheduled')
 
     def test_patient_profile_update_and_delete_guard_fr6(self):
+        """Verify patient profile edits persist and deletion is blocked while bookings are scheduled."""
         self.client.force_login(self.pat_user)
 
         # Update profile
@@ -95,6 +102,7 @@ class SRSWorkflowTests(TestCase):
         self.assertFalse(User.objects.filter(pk=self.pat_user.pk).exists())
 
     def test_patient_sessions_and_csv_report(self):
+        """Verify patient session listing and CSV appointment report export."""
         self.client.force_login(self.pat_user)
         sess_resp = self.client.get(reverse('patient_sessions'))
         self.assertEqual(sess_resp.status_code, 200)
@@ -106,6 +114,7 @@ class SRSWorkflowTests(TestCase):
         self.assertIn('Nimal Perera', csv_resp.content.decode())
 
     def test_doctor_session_edit_appointments_patients_profile_and_reports(self):
+        """Verify end-to-end doctor workflow: edit session, update booking, view patients, edit profile, export CSV."""
         self.client.force_login(self.doc_user)
 
         edit_resp = self.client.post(reverse('edit_session', args=[self.session.pk]), {
@@ -151,6 +160,7 @@ class SRSWorkflowTests(TestCase):
         self.assertIn('All vitals normal.', rep_resp.content.decode())
 
     def test_admin_portal_access_fr7_guard_settings_backup_and_themed_django_admin(self):
+        """Verify staff-only gating, doctor deactivation guard, FR8 retention check, backup, and archival."""
         # Non-staff blocked from admin portal
         self.client.force_login(self.pat_user)
         denied = self.client.get(reverse('admin_dashboard'))
@@ -205,3 +215,15 @@ class SRSWorkflowTests(TestCase):
 
         archive = self.client.post(reverse('admin_archive_records'))
         self.assertRedirects(archive, reverse('admin_settings'))
+
+    def test_password_toggle_script_included_on_password_pages(self):
+        """Verify password visibility toggle asset is loaded on login, register, admin add-doctor, and /admin/login/."""
+        for url in [reverse('login'), reverse('register'), reverse('admin:login')]:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'js/password-toggle.js')
+
+        self.client.force_login(self.admin_user)
+        add_doc = self.client.get(reverse('admin_add_doctor'))
+        self.assertEqual(add_doc.status_code, 200)
+        self.assertContains(add_doc, 'js/password-toggle.js')

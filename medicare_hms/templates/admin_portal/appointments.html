@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Manage Appointments - MediCare HMS{% endblock %}
 {% block content %}
+{# Admin All Appointments: filters hospital-wide bookings by status and allows staff to mark bookings completed or cancelled. #}
 <div class="page-header">
     <div>
         <h1>All Appointments</h1>
@@ -37,6 +38,7 @@
                             <td><span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
                             <td class="col-actions">
                                 <div class="table-actions-group">
+                                    {# Each status transition posts to admin_update_booking and syncs parent session capacity #}
                                     {% if booking.status != 'completed' %}
                                         <form method="post" action="{% url 'admin_update_booking' booking.id %}" class="inline-form">
                                             {% csrf_token %}

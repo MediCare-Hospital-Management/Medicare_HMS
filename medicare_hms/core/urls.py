@@ -1,3 +1,5 @@
+"""URL routing for public, authentication, patient, doctor, and admin portal views."""
+
 from django.urls import path
 from django.contrib.auth.views import LogoutView
 from . import views
@@ -7,13 +9,13 @@ urlpatterns = [
     path('', views.home_view, name='home'),
     path('help/', views.help_view, name='help'),
 
-    # Auth
+    # Authentication
     path('register/', views.register_view, name='register'),
     path('login/', views.HMSLoginView.as_view(), name='login'),
     path('logout/', LogoutView.as_view(), name='logout'),
     path('redirect/', views.redirect_after_login, name='redirect_after_login'),
 
-    # Patient
+    # Patient 
     path('patient/dashboard/', views.patient_dashboard, name='patient_dashboard'),
     path('patient/search/', views.search_doctors, name='search_doctors'),
     path('patient/sessions/', views.patient_sessions, name='patient_sessions'),

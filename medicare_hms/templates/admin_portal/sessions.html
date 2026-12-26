@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Manage Sessions - MediCare HMS{% endblock %}
 {% block content %}
+{# Admin Sessions Overview: lists all consultation sessions and allows cancelling non-cancelled sessions via POST. #}
 <div class="page-header">
     <div>
         <h1>Doctor Schedules &amp; Sessions</h1>
@@ -32,6 +33,7 @@
                             <td class="col-num">{{ session.booked_count }} / {{ session.max_capacity }}</td>
                             <td><span class="badge badge-{{ session.status }}">{{ session.get_status_display }}</span></td>
                             <td class="col-actions">
+                                {# Cancelling a session via POST also cancels its scheduled bookings and writes an AuditLog #}
                                 {% if session.status != 'cancelled' %}
                                     <form method="post" action="{% url 'admin_cancel_session' session.id %}" class="inline-form">
                                         {% csrf_token %}

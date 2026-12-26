@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Confirm Booking - MediCare HMS{% endblock %}
 {% block content %}
+{# Patient Booking Confirmation (FR3): displays session summary and submits a POST request to reserve a slot. #}
 <section class="card form-card">
     <h1>Confirm Appointment</h1>
     <p class="muted">Review the session details below before reserving your slot.</p>
@@ -28,6 +29,7 @@
         </div>
     </div>
 
+    {# POST submission triggers atomic select_for_update booking reservation in views.book_session #}
     <form method="post" class="role-actions">
         {% csrf_token %}
         <button type="submit" class="btn">Confirm appointment</button>

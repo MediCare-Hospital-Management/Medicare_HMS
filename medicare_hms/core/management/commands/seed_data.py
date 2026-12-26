@@ -1,3 +1,5 @@
+"""Django management command to seed realistic sample data for local development and demos."""
+
 from datetime import time, timedelta
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
@@ -12,6 +14,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        """Create idempotent sample doctors, patients, sessions, and bookings inside a single transaction."""
         today = timezone.localdate()
 
         doctors_spec = [
@@ -97,6 +100,7 @@ class Command(BaseCommand):
                 },
             )
             if created:
+                # Set default demo password only on initial creation so existing passwords remain untouched
                 user.set_password('Doctor@123')
                 user.save()
 
@@ -122,6 +126,7 @@ class Command(BaseCommand):
                 },
             )
             if created:
+                # Set default demo password only on initial creation
                 user.set_password('Patient@123')
                 user.save()
 
@@ -165,6 +170,7 @@ class Command(BaseCommand):
                 },
             )
             if created:
+                # Validate session window and overlap rules before persisting
                 session.full_clean()
                 session.save()
             sessions.append(session)
@@ -209,6 +215,7 @@ class Command(BaseCommand):
                 },
             )
             if session.is_full and session.status == 'open':
+                # Reflect full capacity on the parent session when seeded bookings fill all slots
                 session.status = 'full'
                 session.save(update_fields=['status'])
 

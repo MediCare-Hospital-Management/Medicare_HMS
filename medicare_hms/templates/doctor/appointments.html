@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}My Appointments - MediCare HMS{% endblock %}
 {% block content %}
+{# Doctor Appointments: lists patient bookings across this doctor's sessions with status filter pills. #}
 <div class="page-header">
     <div>
         <h1>Patient Appointments</h1>
@@ -37,6 +38,7 @@
                             <td>{{ booking.session.session_date }}</td>
                             <td>{{ booking.session.start_time }} – {{ booking.session.end_time }}</td>
                             <td><span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+{# Truncate long consultation notes in the table preview; full text is editable on update_booking #}
                             <td>{{ booking.notes|default:"—"|truncatechars:48 }}</td>
                             <td class="col-actions">
                                 <a href="{% url 'doctor_update_booking' booking.id %}" class="btn-small">Update</a>

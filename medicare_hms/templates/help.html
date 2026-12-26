@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Help & FAQ - MediCare HMS{% endblock %}
 {% block content %}
+{# Public Help & FAQ page: summarizes patient, doctor, and administrator workflows (SRS 4.1.10). #}
 <div class="page-header">
     <div>
         <h1>Help &amp; Frequently Asked Questions</h1>
@@ -9,6 +10,7 @@
     <a href="{% url 'home' %}" class="btn btn-secondary">Back to home</a>
 </div>
 
+{# Accordion-free FAQ cards covering each user role #}
 <section class="faq-list">
     <article class="card">
         <h3>How do I book an appointment as a patient?</h3>
