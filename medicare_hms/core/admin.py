@@ -1,4 +1,6 @@
-from django.contrib import admin
+"""Django admin configuration for the Medicare HMS core app."""
+
+from django.contrib import admin  # pylint: disable=import-error
 from .models import (
     ArchivedRecord,
     AppointmentSession,

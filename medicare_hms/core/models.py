@@ -1,4 +1,7 @@
-from django.db import models
+"""Django models for the MediCare hospital management system."""
+
+# pylint: disable=import-error
+from django.db import models  # pyright: ignore[reportMissingModuleSource]
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 
