@@ -215,3 +215,15 @@ class SRSWorkflowTests(TestCase):
 
         archive = self.client.post(reverse('admin_archive_records'))
         self.assertRedirects(archive, reverse('admin_settings'))
+
+    def test_password_toggle_script_included_on_password_pages(self):
+        """Verify password visibility toggle asset is loaded on login, register, admin add-doctor, and /admin/login/."""
+        for url in [reverse('login'), reverse('register'), reverse('admin:login')]:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'js/password-toggle.js')
+
+        self.client.force_login(self.admin_user)
+        add_doc = self.client.get(reverse('admin_add_doctor'))
+        self.assertEqual(add_doc.status_code, 200)
+        self.assertContains(add_doc, 'js/password-toggle.js')
