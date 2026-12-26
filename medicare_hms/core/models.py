@@ -1,6 +1,13 @@
+<<<<<<< HEAD
+"""Django models for the MediCare hospital management system."""
+
+# pylint: disable=import-error
+from django.db import models  # pyright: ignore[reportMissingModuleSource]
+=======
 """Domain models for the MediCare HMS core application (patients, doctors, sessions, bookings, audit, and archival)."""
 
 from django.db import models
+>>>>>>> origin/develop
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 

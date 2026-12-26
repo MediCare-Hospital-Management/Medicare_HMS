@@ -1,6 +1,12 @@
+<<<<<<< HEAD
+"""Django admin configuration for the Medicare HMS core app."""
+
+from django.contrib import admin  # pylint: disable=import-error
+=======
 """Django admin site customizations and ModelAdmin registrations for MediCare HMS."""
 
 from django.contrib import admin
+>>>>>>> origin/develop
 from .models import (
     ArchivedRecord,
     AppointmentSession,
