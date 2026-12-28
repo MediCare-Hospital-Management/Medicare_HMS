@@ -1,13 +1,6 @@
-<<<<<<< HEAD
-"""Django models for the MediCare hospital management system."""
-
-# pylint: disable=import-error
-from django.db import models  # pyright: ignore[reportMissingModuleSource]
-=======
 """Domain models for the MediCare HMS core application (patients, doctors, sessions, bookings, audit, and archival)."""
 
 from django.db import models
->>>>>>> origin/develop
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 
@@ -25,7 +18,7 @@ class Patient(models.Model):
 
     def __str__(self):
         """Return a readable patient display label falling back to username."""
-        return f"{self.user.get_full_name() or self.user.username} (Patient)"
+        return f"{self.user.get_full_name() or self.user.username} (Patient)"  # pylint: disable=no-member
 
 
 class Doctor(models.Model):
@@ -39,7 +32,7 @@ class Doctor(models.Model):
 
     def __str__(self):
         """Return a prefixed doctor label with specialty for admin and UI display."""
-        return f"Dr. {self.user.get_full_name() or self.user.username} - {self.specialty}"
+        return f"Dr. {self.user.get_full_name() or self.user.username} - {self.specialty}"  # pylint: disable=no-member
 
 
 class AppointmentSession(models.Model):
@@ -81,7 +74,7 @@ class AppointmentSession(models.Model):
             raise ValidationError("End time must be after start time.")
 
         # Check active/full sessions on the same date, excluding self when editing
-        overlapping = AppointmentSession.objects.filter(
+        overlapping = AppointmentSession.objects.filter(  # pylint: disable=no-member
             doctor=self.doctor,
             session_date=self.session_date,
             status__in=['open', 'full'],
@@ -98,7 +91,7 @@ class AppointmentSession(models.Model):
     @property
     def booked_count(self):
         """Count only active 'scheduled' bookings toward session capacity."""
-        return self.bookings.filter(status='scheduled').count()
+        return self.bookings.filter(status='scheduled').count()  # pylint: disable=no-member
 
     @property
     def is_full(self):
@@ -156,7 +149,7 @@ class SystemSetting(models.Model):
     @classmethod
     def get_solo(cls):
         """Fetch or initialize the singleton SystemSetting row (pk=1)."""
-        obj, _ = cls.objects.get_or_create(pk=1)
+        obj, _ = cls.objects.get_or_create(pk=1)  # pylint: disable=no-member
         return obj
 
 
@@ -200,4 +193,4 @@ class ArchivedRecord(models.Model):
 
     def __str__(self):
         """Return the archived record type, original primary key, and record date."""
-        return f"{self.get_record_type_display()} #{self.original_id} ({self.record_date})"
+        return f"{self.get_record_type_display()} #{self.original_id} ({self.record_date})"  # pylint: disable=no-member
