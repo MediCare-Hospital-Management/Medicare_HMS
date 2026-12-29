@@ -23,6 +23,8 @@
 </section>
 
 {# Three-column portal selector passing ?role= to customize the login page heading #}
+
+
 <section class="portal-grid" aria-label="Role portals">
     <article class="card role-card">
         <div>
@@ -36,7 +38,7 @@
         </div>
         <div class="role-actions">
             <a href="{% url 'login' %}?role=patient" class="btn">Sign in as Patient</a>
-            <a href="{% url 'register' %}" class="btn btn-secondary">Register</a>
+             <a href="{% url 'register' %}" class="btn btn-secondary">Register</a>
         </div>
     </article>
 
@@ -54,6 +56,7 @@
             <a href="{% url 'login' %}?role=doctor" class="btn">Sign in as Doctor</a>
         </div>
     </article>
+
 
     <article class="card role-card">
         <div>
